@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Laptop Monitor</title>
+
+    <link rel="stylesheet" href="./css/style.css">
+
+    <script src="/socket.io/socket.io.js"></script>
+</head>
+
+<body>
+
+    <div class="dashboard">
+
+        <!-- Header -->
+        <header class="header">
+
+            <div class="brand">
+                <div class="brand-icon">L</div>
+
+                <div>
+                    <h1>Laptop Monitor</h1>
+                    <p>Personal Device Dashboard</p>
+                </div>
+            </div>
+
+            <div class="connection">
+                <span id="connectionDot"></span>
+                <span id="connectionStatus">Connecting...</span>
+            </div>
+
+        </header>
+
+
+        <!-- Device Information -->
+        <section class="device-section">
+
+            <div>
+                <h2>My Laptop</h2>
+                <p id="lastUpdated">Waiting for data...</p>
+            </div>
+
+            <div class="device-status">
+                <span class="status-dot"></span>
+                Online
+            </div>
+
+        </section>
+
+
+        <!-- System Overview -->
+        <section class="section">
+
+            <h2>System Overview</h2>
+
+            <div class="stats-grid">
+
+                <!-- CPU -->
+                <div class="card">
+
+                    <div class="card-heading">
+                        <span>CPU Usage</span>
+                        <span>⚡</span>
+                    </div>
+
+                    <h3 id="cpuUsage">--%</h3>
+
+                    <div class="progress">
+                        <div id="cpuBar" class="progress-fill cpu-fill"></div>
+                    </div>
+
+                    <p id="processorName">Processor information</p>
+
+                </div>
+
+
+                <!-- RAM -->
+                <div class="card">
+
+                    <div class="card-heading">
+                        <span>Memory Usage</span>
+                        <span>▤</span>
+                    </div>
+
+                    <h3 id="ramUsage">--%</h3>
+
+                    <div class="progress">
+                        <div id="ramBar" class="progress-fill ram-fill"></div>
+                    </div>
+
+                    <p id="ramDetails">-- GB / -- GB</p>
+
+                </div>
+
+
+                <!-- Battery -->
+                <div class="card">
+
+                    <div class="card-heading">
+                        <span>Battery</span>
+                        <span>🔋</span>
+                    </div>
+
+                    <h3 id="batteryPercentage">--%</h3>
+
+                    <p id="batteryStatus">Waiting for information</p>
+
+                </div>
+
+
+                <!-- Processor -->
+                <div class="card">
+
+                    <div class="card-heading">
+                        <span>Processor</span>
+                        <span>▦</span>
+                    </div>
+
+                    <h3 id="coreCount">--</h3>
+
+                    <p>CPU Cores</p>
+
+                    <p id="cpuModel">--</p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- Running Processes -->
+        <section class="section">
+
+            <div class="section-heading">
+                <h2>Top Processes</h2>
+                <span class="live-badge">LIVE</span>
+            </div>
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Process</th>
+                            <th>PID</th>
+                            <th>CPU</th>
+                            <th>Memory</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="processTable">
+
+                        <tr>
+                            <td colspan="4">
+                                Waiting for process data...
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- Live Screen Monitoring -->
+        <section class="section">
+
+            <div class="section-heading">
+                <h2>Live Screen</h2>
+                <span class="live-badge">SCREEN VIEW</span>
+            </div>
+
+            <div class="screen-container">
+
+                <div class="screen-controls">
+
+                    <button id="startScreenBtn">
+                        Start Screen Sharing
+                    </button>
+
+                    <button id="stopScreenBtn" disabled>
+                        Stop Screen Sharing
+                    </button>
+
+                </div>
+
+                <div class="screen-preview">
+
+                    <img id="screenPreview" alt="Laptop Screen Preview" style="display: none;">
+
+                    <p id="screenPlaceholder">
+                        Screen preview will appear here.
+                    </p>
+
+                </div>
+
+                <p id="screenStatus">
+                    Screen sharing is currently stopped.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- Footer -->
+        <footer>
+            Laptop Monitor v1.0 |
+            Personal Use Only
+        </footer>
+
+    </div>
+
+    <script src="/js/dashboard.js"></script>
+
+</body>
+
+</html>

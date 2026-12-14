@@ -1,0 +1,472 @@
+
+/* =================================
+   LAPTOP MONITOR v1.0
+   Main Dashboard Styling
+================================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #0b1120;
+    color: #e5e7eb;
+    min-height: 100vh;
+}
+
+.dashboard {
+    width: 100%;
+    max-width: 1200px;
+    margin: auto;
+    padding: 25px;
+}
+
+/* HEADER */
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 25px;
+    border-bottom: 1px solid #263247;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.brand-icon {
+    width: 45px;
+    height: 45px;
+    background: #2563eb;
+    border-radius: 12px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 23px;
+    font-weight: bold;
+    color: white;
+}
+
+.brand h1 {
+    font-size: 21px;
+    font-weight: 600;
+}
+
+.brand p {
+    color: #94a3b8;
+    font-size: 12px;
+    margin-top: 4px;
+}
+
+/* CONNECTION STATUS */
+
+.connection {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: #94a3b8;
+}
+
+#connectionDot {
+    width: 9px;
+    height: 9px;
+    background: #eab308;
+    border-radius: 50%;
+}
+
+#connectionDot.connected {
+    background: #22c55e;
+    box-shadow: 0 0 8px #22c55e;
+}
+
+#connectionDot.disconnected {
+    background: #ef4444;
+}
+
+/* DEVICE SECTION */
+
+.device-section {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 30px 0;
+    padding: 20px;
+    background: #151f32;
+    border: 1px solid #263247;
+    border-radius: 14px;
+}
+
+.device-section h2 {
+    font-size: 19px;
+}
+
+.device-section p {
+    color: #94a3b8;
+    font-size: 12px;
+    margin-top: 6px;
+}
+
+.device-status {
+    color: #22c55e;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    background: #22c55e;
+    border-radius: 50%;
+}
+
+/* SECTION */
+
+.section {
+    margin-bottom: 35px;
+}
+
+.section h2 {
+    font-size: 18px;
+    margin-bottom: 18px;
+}
+
+/* STAT CARDS */
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+}
+
+.card {
+    background: #151f32;
+    border: 1px solid #263247;
+    border-radius: 14px;
+    padding: 22px;
+    transition: 0.2s ease;
+}
+
+.card:hover {
+    border-color: #3b82f6;
+    transform: translateY(-2px);
+}
+
+.card-heading {
+    display: flex;
+    justify-content: space-between;
+    color: #94a3b8;
+    font-size: 14px;
+}
+
+.card h3 {
+    font-size: 32px;
+    margin: 18px 0;
+    font-weight: 600;
+}
+
+.card p {
+    color: #94a3b8;
+    font-size: 12px;
+    margin-top: 12px;
+    word-break: break-word;
+}
+
+/* PROGRESS BAR */
+
+.progress {
+    width: 100%;
+    height: 7px;
+    background: #263247;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 10px;
+    transition: width 0.5s ease;
+}
+
+.cpu-fill {
+    background: #3b82f6;
+}
+
+.ram-fill {
+    background: #a78bfa;
+}
+
+/* PROCESS TABLE */
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.live-badge {
+    background: #123c2c;
+    color: #4ade80;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+.table-container {
+    width: 100%;
+    overflow-x: auto;
+    background: #151f32;
+    border: 1px solid #263247;
+    border-radius: 12px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 500px;
+}
+
+th, td {
+    padding: 15px;
+    text-align: left;
+    border-bottom: 1px solid #263247;
+    font-size: 13px;
+}
+
+th {
+    color: #94a3b8;
+    font-weight: 500;
+    background: #111a2b;
+}
+
+td {
+    color: #e5e7eb;
+}
+
+tbody tr:last-child td {
+    border-bottom: none;
+}
+
+tbody tr:hover {
+    background: #1d2a40;
+}
+
+/* FOOTER */
+
+footer {
+    text-align: center;
+    color: #64748b;
+    font-size: 12px;
+    padding: 25px 0 10px;
+    border-top: 1px solid #263247;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 600px) {
+
+    .dashboard {
+        padding: 16px;
+    }
+
+    .header {
+        gap: 12px;
+    }
+
+    .brand h1 {
+        font-size: 17px;
+    }
+
+    .brand p {
+        font-size: 10px;
+    }
+
+    .brand-icon {
+        width: 38px;
+        height: 38px;
+    }
+
+    .connection {
+        font-size: 11px;
+    }
+
+    .device-section {
+        padding: 16px;
+        margin: 22px 0;
+    }
+
+    .device-section h2 {
+        font-size: 16px;
+    }
+
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+    }
+
+    .card {
+        padding: 15px;
+    }
+
+    .card h3 {
+        font-size: 25px;
+        margin: 15px 0;
+    }
+
+    .card-heading {
+        font-size: 12px;
+    }
+
+    .card p {
+        font-size: 11px;
+    }
+
+    .section h2 {
+        font-size: 16px;
+    }
+
+    th, td {
+        padding: 12px;
+        font-size: 12px;
+    }
+}
+
+/* VERY SMALL SCREENS */
+
+@media (max-width: 350px) {
+
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .header {
+        flex-wrap: wrap;
+    }
+}
+
+
+/* =================================
+   LIVE SCREEN MONITORING
+================================= */
+
+.screen-container {
+    background: #151f32;
+    border: 1px solid #263247;
+    border-radius: 14px;
+    padding: 22px;
+}
+
+/* SCREEN CONTROLS */
+
+.screen-controls {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+}
+
+.screen-controls button {
+    padding: 11px 18px;
+    border: none;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+#startScreenBtn {
+    background: #2563eb;
+    color: white;
+}
+
+#startScreenBtn:hover:not(:disabled) {
+    background: #1d4ed8;
+    transform: translateY(-1px);
+}
+
+#stopScreenBtn {
+    background: #dc2626;
+    color: white;
+}
+
+#stopScreenBtn:hover:not(:disabled) {
+    background: #b91c1c;
+}
+
+.screen-controls button:disabled {
+    background: #263247;
+    color: #64748b;
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+/* SCREEN PREVIEW */
+
+.screen-preview {
+    width: 100%;
+    min-height: 300px;
+    background: #080e1a;
+    border: 1px solid #263247;
+    border-radius: 10px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    position: relative;
+}
+
+#screenPreview {
+    width: 100%;
+    height: auto;
+    max-height: 600px;
+    object-fit: contain;
+}
+
+#screenPlaceholder {
+    color: #64748b;
+    font-size: 14px;
+    text-align: center;
+    padding: 20px;
+}
+
+/* SCREEN STATUS */
+
+#screenStatus {
+    color: #94a3b8;
+    font-size: 12px;
+    margin-top: 15px;
+}
+
+/* RESPONSIVE SCREEN */
+
+@media (max-width: 600px) {
+
+    .screen-container {
+        padding: 15px;
+    }
+
+    .screen-preview {
+        min-height: 200px;
+    }
+
+    .screen-controls {
+        gap: 8px;
+    }
+
+    .screen-controls button {
+        padding: 10px 12px;
+        font-size: 12px;
+    }
+}
