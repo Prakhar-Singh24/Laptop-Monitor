@@ -97,6 +97,71 @@
                 </div>
 
 
+                <!-- DISK STORAGE MONITORING -->
+                <section class="section">
+
+                    <div class="section-heading">
+                        <h2>Disk Storage</h2>
+                        <span class="live-badge">STORAGE</span>
+                    </div>
+
+                    <div class="disk-container" id="diskContainer">
+
+                        <p class="disk-placeholder">
+                            Waiting for disk information...
+                        </p>
+
+                    </div>
+
+                </section>
+
+
+                <!-- NETWORK MONITORING -->
+                <section class="section">
+
+                    <div class="section-heading">
+                        <h2>Network Monitoring</h2>
+                        <span class="live-badge">LIVE NETWORK</span>
+                    </div>
+
+                    <div class="network-container">
+
+                        <!-- Download -->
+                        <div class="network-card">
+
+                            <div class="network-card-heading">
+                                <span>Download Speed</span>
+                                <span class="network-icon download-icon">↓</span>
+                            </div>
+
+                            <h3 id="downloadSpeed">0 KB/s</h3>
+
+                            <p>Total Received</p>
+                            <span id="totalDownloaded">0 GB</span>
+
+                        </div>
+
+
+                        <!-- Upload -->
+                        <div class="network-card">
+
+                            <div class="network-card-heading">
+                                <span>Upload Speed</span>
+                                <span class="network-icon upload-icon">↑</span>
+                            </div>
+
+                            <h3 id="uploadSpeed">0 KB/s</h3>
+
+                            <p>Total Sent</p>
+                            <span id="totalUploaded">0 GB</span>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+
                 <!-- Battery -->
                 <div class="card">
 
@@ -191,15 +256,45 @@
                         Stop Screen Sharing
                     </button>
 
+                    <!-- Screen Quality -->
+                    <div class="screen-settings">
+
+                        <label for="screenQuality">Quality:</label>
+
+                        <select id="screenQuality">
+                            <option value="low">Low</option>
+                            <option value="medium" selected>Medium</option>
+                            <option value="high">High</option>
+                        </select>
+
+                        <label for="screenInterval">Refresh Rate:</label>
+
+                        <select id="screenInterval">
+                            <option value="250">250 ms (Fast)</option>
+                            <option value="500" selected>500 ms (Balanced)</option>
+                            <option value="1000">1 Second</option>
+                            <option value="2000">2 Seconds</option>
+                        </select>
+
+                    </div>
+
                 </div>
 
-                <div class="screen-preview">
+                <div class="screen-preview" id="screenPreviewContainer">
 
                     <img id="screenPreview" alt="Laptop Screen Preview" style="display: none;">
 
                     <p id="screenPlaceholder">
                         Screen preview will appear here.
                     </p>
+
+                    <button id="fullscreenBtn" class="fullscreen-btn" style="display: none;">
+                        Enter Full Screen
+                    </button>
+
+                    <button id="exitFullscreenBtn" class="exit-fullscreen-btn" style="display: none;">
+                        ✕ Exit Full Screen
+                    </button>
 
                 </div>
 

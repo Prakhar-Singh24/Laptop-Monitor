@@ -5,8 +5,8 @@
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "server": "nodemon src/server/server.js",
-    "agent": "nodemon src/agent/monitor.js"
+    "server": "nodemon --watch src --ext js,json src/server/server.js",
+    "agent": "nodemon --watch src --ext js,json src/agent/monitor.js"
   },
   "keywords": [],
   "author": "",

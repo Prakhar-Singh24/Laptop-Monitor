@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laptop Monitor - Admin</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #0f172a;
+            color: #e2e8f0;
+            min-height: 100vh;
+            padding: 25px;
+        }
+
+        .container {
+            max-width: 950px;
+            margin: auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 25px;
+        }
+
+        h2 {
+            font-size: 19px;
+            margin-bottom: 15px;
+        }
+
+        .subtitle {
+            color: #94a3b8;
+            margin-top: 7px;
+            font-size: 14px;
+        }
+
+        .panel {
+            background: #1e293b;
+            padding: 22px;
+            border-radius: 12px;
+            margin-bottom: 22px;
+            border: 1px solid #334155;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            margin: 12px 0;
+            background: #0f172a;
+            border: 1px solid #475569;
+            border-radius: 7px;
+            color: white;
+        }
+
+        button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .primary {
+            background: #2563eb;
+            color: white;
+        }
+
+        .approve {
+            background: #16a34a;
+            color: white;
+        }
+
+        .reject,
+        .remove {
+            background: #dc2626;
+            color: white;
+        }
+
+        .secondary {
+            background: #475569;
+            color: white;
+        }
+
+        .device {
+            background: #0f172a;
+            border: 1px solid #334155;
+            padding: 16px;
+            border-radius: 9px;
+            margin-bottom: 12px;
+        }
+
+        .device h3 {
+            margin-bottom: 9px;
+            font-size: 16px;
+        }
+
+        .device p {
+            color: #94a3b8;
+            font-size: 13px;
+            margin: 5px 0;
+            overflow-wrap: anywhere;
+        }
+
+        .actions {
+            display: flex;
+            gap: 9px;
+            margin-top: 13px;
+            flex-wrap: wrap;
+        }
+
+        .message {
+            margin-top: 12px;
+            font-size: 14px;
+            color: #fbbf24;
+        }
+
+        .empty {
+            color: #94a3b8;
+            font-size: 14px;
+        }
+
+        #dashboard {
+            display: none;
+        }
+
+        @media(max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+
+            header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+
+        <header>
+            <div>
+                <h1>Laptop Monitor</h1>
+                <p class="subtitle">Administrator Panel</p>
+            </div>
+            <a href="/" style="color:#60a5fa;">Open Dashboard</a>
+        </header>
+
+        <section id="loginPanel" class="panel">
+            <h2>Administrator Login</h2>
+            <p class="subtitle">Enter the administrator password.</p>
+
+            <form id="loginForm">
+                <input type="password" id="password" placeholder="Admin password" required>
+                <button class="primary" type="submit">Login</button>
+            </form>
+
+            <p id="loginMessage" class="message"></p>
+        </section>
+
+        <section id="dashboard">
+
+            <div class="panel">
+                <h2>Pending Requests</h2>
+                <div id="pendingList">
+                    <p class="empty">Loading requests...</p>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h2>Approved Devices</h2>
+                <div id="approvedList">
+                    <p class="empty">Loading devices...</p>
+                </div>
+            </div>
+
+            <button id="logoutBtn" class="secondary">Logout</button>
+            <p id="dashboardMessage" class="message"></p>
+
+        </section>
+
+    </div>
+
+    <script>
+        const loginPanel = document.getElementById("loginPanel");
+        const dashboard = document.getElementById("dashboard");
+        const loginForm = document.getElementById("loginForm");
+        const loginMessage = document.getElementById("loginMessage");
+        const pendingList = document.getElementById("pendingList");
+        const approvedList = document.getElementById("approvedList");
+        const dashboardMessage = document.getElementById("dashboardMessage");
+        const logoutBtn = document.getElementById("logoutBtn");
+
+        let polling = false;
+        let pollTimer = null;
+
+        async function api(url, options = {}) {
+            const response = await fetch(url, {
+                ...options,
+                headers: {
+                    "Content-Type": "application/json",
+                    ...(options.headers || {})
+                }
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.message || "Request failed");
+            }
+
+            return data;
+        }
+
+        function showLogin() {
+            clearInterval(pollTimer);
+            loginPanel.style.display = "block";
+            dashboard.style.display = "none";
+        }
+
+        function showDashboard() {
+            loginPanel.style.display = "none";
+            dashboard.style.display = "block";
+            loadDevices();
+            clearInterval(pollTimer);
+            pollTimer = setInterval(loadDevices, 3000);
+        }
+
+        async function checkAdminSession() {
+            try {
+                const data = await api("/api/auth/status");
+
+                if (data.authenticated && data.role === "admin") {
+                    showDashboard();
+                } else {
+                    showLogin();
+                }
+            } catch {
+                showLogin();
+            }
+        }
+
+        loginForm.addEventListener("submit", async (event) => {
+            event.preventDefault();
+
+            const password = document.getElementById("password").value;
+
+            try {
+                const data = await api("/api/auth/admin/login", {
+                    method: "POST",
+                    body: JSON.stringify({ password })
+                });
+
+                loginMessage.textContent = data.message || "Login successful";
+                loginForm.reset();
+                showDashboard();
+
+            } catch (error) {
+                loginMessage.textContent = error.message;
+            }
+        });
+
+        function createDeviceCard(device, type) {
+            const card = document.createElement("div");
+            card.className = "device";
+
+            const heading = document.createElement("h3");
+            heading.textContent = device.name || "Unknown Device";
+            card.appendChild(heading);
+
+            const details = [
+                ["Device ID", device.deviceId],
+                ["Browser / Device", device.userAgent],
+                ["Requested At", device.requestedAt],
+                ["Approved At", device.approvedAt],
+                ["Last Seen", device.lastSeenAt]
+            ];
+
+            details.forEach(([label, value]) => {
+                if (!value) return;
+
+                const p = document.createElement("p");
+                p.textContent = label + ": " + value;
+                card.appendChild(p);
+            });
+
+            const actions = document.createElement("div");
+            actions.className = "actions";
+
+            if (type === "pending") {
+                const approveBtn = document.createElement("button");
+                approveBtn.className = "approve";
+                approveBtn.textContent = "Approve";
+
+                approveBtn.addEventListener("click", () => {
+                    performAction(
+                        `/api/auth/admin/devices/${encodeURIComponent(device.requestId)}/approve`,
+                        "POST"
+                    );
+                });
+
+                const rejectBtn = document.createElement("button");
+                rejectBtn.className = "reject";
+                rejectBtn.textContent = "Reject";
+
+                rejectBtn.addEventListener("click", () => {
+                    performAction(
+                        `/api/auth/admin/devices/${encodeURIComponent(device.requestId)}/reject`,
+                        "POST"
+                    );
+                });
+
+                actions.append(approveBtn, rejectBtn);
+
+            } else {
+                const removeBtn = document.createElement("button");
+                removeBtn.className = "remove";
+                removeBtn.textContent = "Remove Device";
+
+                removeBtn.addEventListener("click", () => {
+                    if (!confirm("Remove this device and revoke its access?")) return;
+
+                    performAction(
+                        `/api/auth/admin/devices/${encodeURIComponent(device.deviceId)}`,
+                        "DELETE"
+                    );
+                });
+
+                actions.appendChild(removeBtn);
+            }
+
+            card.appendChild(actions);
+            return card;
+        }
+
+        async function loadDevices() {
+            if (polling) return;
+            polling = true;
+
+            try {
+                const data = await api("/api/auth/admin/devices");
+                const devices = data.devices;
+
+                pendingList.replaceChildren();
+                approvedList.replaceChildren();
+
+                if (devices.pending.length === 0) {
+                    pendingList.innerHTML =
+                        '<p class="empty">No pending requests.</p>';
+                } else {
+                    devices.pending.forEach(device => {
+                        pendingList.appendChild(
+                            createDeviceCard(device, "pending")
+                        );
+                    });
+                }
+
+                if (devices.approved.length === 0) {
+                    approvedList.innerHTML =
+                        '<p class="empty">No approved devices.</p>';
+                } else {
+                    devices.approved.forEach(device => {
+                        approvedList.appendChild(
+                            createDeviceCard(device, "approved")
+                        );
+                    });
+                }
+
+            } catch (error) {
+                dashboardMessage.textContent = error.message;
+
+                if (error.message.toLowerCase().includes("unauthorized")) {
+                    showLogin();
+                }
+            } finally {
+                polling = false;
+            }
+        }
+
+        async function performAction(url, method) {
+            try {
+                const data = await api(url, { method });
+                dashboardMessage.textContent =
+                    data.message || "Action completed successfully";
+
+                await loadDevices();
+
+            } catch (error) {
+                dashboardMessage.textContent = error.message;
+            }
+        }
+
+        logoutBtn.addEventListener("click", async () => {
+            try {
+                await api("/api/auth/admin/logout", { method: "POST" });
+            } catch (error) {
+                dashboardMessage.textContent = error.message;
+            }
+
+            showLogin();
+        });
+
+        checkAdminSession();
+    </script>
+
+</body>
+
+</html>

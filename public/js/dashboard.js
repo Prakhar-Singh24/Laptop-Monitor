@@ -30,13 +30,29 @@ const elements = {
 
     processTable: document.getElementById("processTable"),
 
+    // DISK STORAGE ELEMENT
+    diskContainer: document.getElementById("diskContainer"),
+
+    // NETWORK ELEMENTS
+    downloadSpeed: document.getElementById("downloadSpeed"),
+    uploadSpeed: document.getElementById("uploadSpeed"),
+    totalDownloaded: document.getElementById("totalDownloaded"),
+    totalUploaded: document.getElementById("totalUploaded"),
+
     // LIVE SCREEN ELEMENTS
     startScreenBtn: document.getElementById("startScreenBtn"),
     stopScreenBtn: document.getElementById("stopScreenBtn"),
 
     screenPreview: document.getElementById("screenPreview"),
     screenPlaceholder: document.getElementById("screenPlaceholder"),
-    screenStatus: document.getElementById("screenStatus")
+    screenStatus: document.getElementById("screenStatus"),
+
+    screenPreviewContainer: document.getElementById("screenPreviewContainer"),
+    fullscreenBtn: document.getElementById("fullscreenBtn"),
+    exitFullscreenBtn: document.getElementById("exitFullscreenBtn"),
+
+    screenQuality: document.getElementById("screenQuality"),
+    screenInterval: document.getElementById("screenInterval")
 };
 
 
@@ -45,6 +61,16 @@ function setText(element, value) {
     element.textContent = value;
 }
 
+// Safely convert values to numbers
+function toFiniteNumber(value) {
+    if (value === null || value === undefined || value === "") {
+        return NaN;
+    }
+
+    const number = Number(value);
+
+    return Number.isFinite(number) ? number : NaN;
+}
 
 // Helper: Update progress bars
 function updateProgressBar(element, percentage) {
@@ -116,12 +142,107 @@ socket.on("system:update", (stats) => {
 });
 
 
+
 // ========================================
 // LIVE SCREEN MONITORING
 // ========================================
 
+// Send screen settings to server
+function sendScreenSettings() {
+
+    const settings = {
+        quality: elements.screenQuality.value,
+        interval: Number(elements.screenInterval.value)
+    };
+
+    socket.emit("screen:settings:update", settings);
+
+    console.log("Screen settings sent:", settings);
+}
+
+
+// ========================================
+// FULL SCREEN CONTROLS
+// ========================================
+
+function updateFullscreenControls(isFullscreen) {
+
+    elements.fullscreenBtn.style.display =
+        isFullscreen ? "none" : "block";
+
+    elements.exitFullscreenBtn.style.display =
+        isFullscreen ? "block" : "none";
+}
+
+
+// Enter full screen
+elements.fullscreenBtn.addEventListener("click", async () => {
+
+    try {
+
+        if (elements.screenPreviewContainer.requestFullscreen) {
+
+            await elements.screenPreviewContainer.requestFullscreen();
+
+        } else {
+
+            // Mobile browser fallback
+            elements.screenPreviewContainer.classList.add("screen-fullscreen");
+
+        }
+
+    } catch (error) {
+
+        // Fallback if native full screen fails
+        elements.screenPreviewContainer.classList.add("screen-fullscreen");
+
+    }
+
+    updateFullscreenControls(true);
+
+});
+
+
+// Exit full screen
+elements.exitFullscreenBtn.addEventListener("click", async () => {
+
+    if (document.fullscreenElement) {
+
+        await document.exitFullscreen();
+
+    } else {
+
+        elements.screenPreviewContainer.classList.remove("screen-fullscreen");
+
+    }
+
+    updateFullscreenControls(false);
+
+    resetScreenZoom();
+
+});
+
+
+// Handle Esc key and browser full screen changes
+document.addEventListener("fullscreenchange", () => {
+
+    const isFullscreen =
+        document.fullscreenElement === elements.screenPreviewContainer;
+
+    if (!isFullscreen) {
+        elements.screenPreviewContainer.classList.remove("screen-fullscreen");
+        resetScreenZoom();
+    }
+
+    updateFullscreenControls(isFullscreen);
+
+});
+
+
 // Start screen sharing
 elements.startScreenBtn.addEventListener("click", () => {
+
+    sendScreenSettings();
 
     socket.emit("screen:stream:start");
 
@@ -152,11 +273,142 @@ elements.stopScreenBtn.addEventListener("click", () => {
     elements.screenPreview.style.display = "none";
     elements.screenPlaceholder.style.display = "block";
 
+    // Release the previous screen image URL
+    if (previousScreenURL) {
+        URL.revokeObjectURL(previousScreenURL);
+        previousScreenURL = null;
+    }
+
+    elements.screenPreview.removeAttribute("src");
+
 });
+
+
+// Update settings whenever dropdown values change
+elements.screenQuality.addEventListener("change", sendScreenSettings);
+
+elements.screenInterval.addEventListener("change", sendScreenSettings);
 
 
 // Receive screen frames
 let previousScreenURL = null;
+
+
+// ========================================
+// SCREEN ZOOM CONTROLS
+// ========================================
+
+let zoomScale = 1;
+let zoomX = 0;
+let zoomY = 0;
+
+let initialPinchDistance = 0;
+let initialZoomScale = 1;
+
+let lastTouchX = 0;
+let lastTouchY = 0;
+
+
+// Apply zoom and position
+function applyScreenZoom() {
+
+    elements.screenPreview.style.transform =
+        `translate(${zoomX}px, ${zoomY}px) scale(${zoomScale})`;
+
+}
+
+
+// Calculate distance between two fingers
+function getTouchDistance(touch1, touch2) {
+
+    const dx = touch2.clientX - touch1.clientX;
+    const dy = touch2.clientY - touch1.clientY;
+
+    return Math.sqrt(dx * dx + dy * dy);
+
+}
+
+
+// Handle touch start
+elements.screenPreview.addEventListener("touchstart", (event) => {
+
+    if (event.touches.length === 2) {
+
+        initialPinchDistance = getTouchDistance(
+            event.touches[0],
+            event.touches[1]
+        );
+
+        initialZoomScale = zoomScale;
+
+    } else if (event.touches.length === 1 && zoomScale > 1) {
+
+        lastTouchX = event.touches[0].clientX;
+        lastTouchY = event.touches[0].clientY;
+
+    }
+
+}, { passive: true });
+
+
+// Handle pinch and drag
+elements.screenPreview.addEventListener("touchmove", (event) => {
+
+    if (event.touches.length === 2) {
+
+        event.preventDefault();
+
+        const currentDistance = getTouchDistance(
+            event.touches[0],
+            event.touches[1]
+        );
+
+        zoomScale = Math.max(
+            1,
+            Math.min(
+                4,
+                initialZoomScale *
+                (currentDistance / initialPinchDistance)
+            )
+        );
+
+        if (zoomScale === 1) {
+            zoomX = 0;
+            zoomY = 0;
+        }
+
+        applyScreenZoom();
+
+    } else if (event.touches.length === 1 && zoomScale > 1) {
+
+        event.preventDefault();
+
+        const touch = event.touches[0];
+
+        zoomX += touch.clientX - lastTouchX;
+        zoomY += touch.clientY - lastTouchY;
+
+        lastTouchX = touch.clientX;
+        lastTouchY = touch.clientY;
+
+        applyScreenZoom();
+
+    }
+
+}, { passive: false });
+
+
+// Reset zoom when leaving full screen
+function resetScreenZoom() {
+
+    zoomScale = 1;
+    zoomX = 0;
+    zoomY = 0;
+
+    applyScreenZoom();
+
+}
+
 
 socket.on("screen:frame", (imageBuffer) => {
 
@@ -171,6 +423,8 @@ socket.on("screen:frame", (imageBuffer) => {
 
     elements.screenPreview.style.display = "block";
     elements.screenPlaceholder.style.display = "none";
+
+    elements.fullscreenBtn.style.display = "block";
 
     setText(
         elements.screenStatus,
@@ -192,7 +446,7 @@ function updateDashboard(stats) {
     if (!stats) return;
 
     // CPU INFORMATION
-    const cpu = Number(stats.cpu?.usage);
+    const cpu = toFiniteNumber(stats.cpu?.usage);
 
     if (Number.isFinite(cpu)) {
 
@@ -214,7 +468,7 @@ function updateDashboard(stats) {
 
 
     // RAM INFORMATION
-    const ram = Number(stats.ram?.usage);
+    const ram = toFiniteNumber(stats.ram?.usage);
 
     if (Number.isFinite(ram)) {
 
@@ -282,6 +536,11 @@ function updateDashboard(stats) {
     // TOP PROCESSES
     updateProcessTable(stats.processes || []);
 
+    // DISK STORAGE
+    updateDiskInfo(stats.disks || []);
+
+    // NETWORK MONITORING
+    updateNetworkInfo(stats.network || {});
 
     // LAST UPDATED
     setText(
@@ -294,6 +553,10 @@ function updateDashboard(stats) {
 
 // Update process table
 function updateProcessTable(processes) {
+
+    if (!Array.isArray(processes)) {
+        processes = [];
+    }
 
     elements.processTable.replaceChildren();
 
@@ -335,6 +598,114 @@ function updateProcessTable(processes) {
         elements.processTable.appendChild(row);
 
     });
+
+}
+
+
+// Update disk storage information
+function updateDiskInfo(disks) {
+
+    if (!Array.isArray(disks)) {
+        disks = [];
+    }
+
+    elements.diskContainer.replaceChildren();
+
+    if (!disks.length) {
+
+        const message = document.createElement("p");
+
+        message.textContent = "No disk information available";
+        message.className = "disk-placeholder";
+
+        elements.diskContainer.appendChild(message);
+
+        return;
+    }
+
+    disks.forEach(disk => {
+
+        const card = document.createElement("div");
+        card.className = "disk-card";
+
+        const heading = document.createElement("h3");
+        heading.textContent = disk.mount || disk.filesystem || "Disk";
+
+        const details = document.createElement("div");
+        details.className = "disk-details";
+
+        const used = document.createElement("span");
+        used.textContent = `Used: ${disk.used} GB`;
+
+        const total = document.createElement("span");
+        total.textContent = `Total: ${disk.total} GB`;
+
+        details.append(used, total);
+
+        const progressContainer = document.createElement("div");
+        progressContainer.className = "disk-progress";
+
+        const progressBar = document.createElement("div");
+        progressBar.className = "disk-progress-bar";
+
+        const usage = Number(disk.usage);
+
+        if (Number.isFinite(usage)) {
+            progressBar.style.width =
+                Math.max(0, Math.min(100, usage)) + "%";
+        }
+
+        progressContainer.appendChild(progressBar);
+
+        const available = document.createElement("p");
+        available.className = "disk-available";
+
+        available.textContent =
+            `Available: ${disk.available} GB | Usage: ${disk.usage}%`;
+
+        card.append(
+            heading,
+            details,
+            progressContainer,
+            available
+        );
+
+        elements.diskContainer.appendChild(card);
+
+    });
+
+}
+
+
+
+// Update network information
+function updateNetworkInfo(network) {
+
+    const download = toFiniteNumber(network.downloadSpeed);
+    const upload = toFiniteNumber(network.uploadSpeed);
+
+    const downloaded = toFiniteNumber(network.downloaded);
+    const uploaded = toFiniteNumber(network.uploaded);
+
+    elements.downloadSpeed.textContent =
+        Number.isFinite(download)
+            ? download.toFixed(2) + " KB/s"
+            : "-- KB/s";
+
+    elements.uploadSpeed.textContent =
+        Number.isFinite(upload)
+            ? upload.toFixed(2) + " KB/s"
+            : "-- KB/s";
+
+    elements.totalDownloaded.textContent =
+        Number.isFinite(downloaded)
+            ? downloaded.toFixed(3) + " GB"
+            : "-- GB";
+
+    elements.totalUploaded.textContent =
+        Number.isFinite(uploaded)
+            ? uploaded.toFixed(3) + " GB"
+            : "-- GB";
 
 }
 

@@ -1,3 +1,5 @@
+require("dotenv").config();
+
 const screenshot = require("screenshot-desktop");
 
 const { io } = require("socket.io-client");
@@ -12,6 +14,9 @@ const { getTopProcesses } = require("./processMonitor");
 
 // Connect Laptop Agent to Backend
 const socket = io("http://localhost:3000", {
+    auth: {
+        agentToken: process.env.AGENT_TOKEN
+    },
     reconnection: true,
     reconnectionAttempts: Infinity,
     reconnectionDelay: 2000
@@ -33,12 +38,47 @@ socket.on("connect_error", (error) => {
     console.log("Connection error:", error.message);
 });
 
+
 // ========================================
 // LIVE SCREEN STREAMING
 // ========================================
 
 let screenStreaming = false;
+let screenCaptureRunning = false;
 
+// Default screen settings
+let screenSettings = {
+    quality: "medium",
+    interval: 250
+};
+
+// Receive updated settings from server
+socket.on("screen:settings:update", (settings) => {
+
+    if (!settings) return;
+
+    const validQualities = ["low", "medium", "high"];
+    const validIntervals = [250, 500, 1000, 2000];
+
+    if (
+        !validQualities.includes(settings.quality) ||
+        !validIntervals.includes(Number(settings.interval))
+    ) {
+        console.log("Invalid screen settings received");
+        return;
+    }
+
+    screenSettings = {
+        quality: settings.quality,
+        interval: Number(settings.interval)
+    };
+
+    console.log("Screen settings updated:", screenSettings);
+
+});
+
+
+// Start screen streaming
 async function startScreenStreaming() {
 
     if (screenStreaming) return;
@@ -49,25 +89,52 @@ async function startScreenStreaming() {
 
     while (screenStreaming && socket.connected) {
 
-        try {
+        const frameStart = Date.now();
 
-            const imageBuffer = await screenshot({
-                format: "jpg"
-            });
+        if (!screenCaptureRunning) {
 
-            if (screenStreaming && socket.connected) {
+            screenCaptureRunning = true;
 
-                socket.emit("screen:frame", imageBuffer);
+            try {
+
+                const qualitySettings = {
+                    low: 40,
+                    medium: 65,
+                    high: 85
+                };
+
+                const imageBuffer = await screenshot({
+                    format: "jpg",
+                    quality: qualitySettings[screenSettings.quality]
+                });
+
+                if (screenStreaming && socket.connected) {
+                    socket.volatile.emit("screen:frame", imageBuffer);
+                }
+
+            } catch (error) {
+
+                console.error("Screen capture error:", error.message);
+
+            } finally {
+
+                screenCaptureRunning = false;
 
             }
 
-        } catch (error) {
-
-            console.error("Screen capture error:", error.message);
-
         }
 
-        await new Promise(resolve => setTimeout(resolve, 1000));
+        const elapsed = Date.now() - frameStart;
+        const remainingTime = Math.max(
+            0,
+            screenSettings.interval - elapsed
+        );
+
+        if (remainingTime > 0) {
+            await new Promise(resolve =>
+                setTimeout(resolve, remainingTime)
+            );
+        }
 
     }
 
@@ -76,27 +143,21 @@ async function startScreenStreaming() {
 }
 
 
-// Receive start command from server
+// Receive start command
 socket.on("screen:stream:start", () => {
-
     startScreenStreaming();
-
 });
 
 
-// Receive stop command from server
+// Receive stop command
 socket.on("screen:stream:stop", () => {
-
     screenStreaming = false;
-
 });
 
 
 // Stop streaming if server disconnects
 socket.on("disconnect", () => {
-
     screenStreaming = false;
-
 });
 
 
@@ -166,17 +227,50 @@ async function getBatteryInfo() {
 // Fetch complete laptop information
 async function getSystemStats() {
     try {
-        const [cpu, load, memory, battery, processes] =
+        const [cpu, load, memory, battery, processes, disks, networkStats] =
             await Promise.all([
                 si.cpu(),
                 si.currentLoad(),
                 si.mem(),
                 getBatteryInfo(),
-                getTopProcesses()
+                getTopProcesses(),
+                si.fsSize(),
+                si.networkStats()
             ]);
 
         const cpuUsage = load.currentLoad;
         const ramUsage = (memory.used / memory.total) * 100;
+
+        // NETWORK INFORMATION
+
+        const networkInterfaces = Array.isArray(networkStats)
+            ? networkStats
+            : [networkStats];
+
+        const activeInterfaces = networkInterfaces.filter(
+            network => network && network.operstate === "up"
+        );
+
+        const totalDownloadSpeed = activeInterfaces.reduce(
+            (total, network) => total + (network.rx_sec || 0),
+            0
+        );
+
+        const totalUploadSpeed = activeInterfaces.reduce(
+            (total, network) => total + (network.tx_sec || 0),
+            0
+        );
+
+        const totalDownloaded = activeInterfaces.reduce(
+            (total, network) => total + (network.rx_bytes || 0),
+            0
+        );
+
+        const totalUploaded = activeInterfaces.reduce(
+            (total, network) => total + (network.tx_bytes || 0),
+            0
+        );
+
 
         return {
             processor: cpu.brand,
@@ -197,6 +291,36 @@ async function getSystemStats() {
             battery,
 
             processes,
+
+            // DISK INFORMATION
+            disks: disks.map(disk => ({
+                filesystem: disk.fs,
+                mount: disk.mount,
+                type: disk.type,
+                total: (disk.size / (1024 ** 3)).toFixed(2),
+                used: (disk.used / (1024 ** 3)).toFixed(2),
+                available: (disk.available / (1024 ** 3)).toFixed(2),
+                usage: Number(disk.use.toFixed(2))
+            })),
+
+            // NETWORK INFORMATION
+            network: {
+                downloadSpeed: Number(
+                    (totalDownloadSpeed / 1024).toFixed(2)
+                ),
+
+                uploadSpeed: Number(
+                    (totalUploadSpeed / 1024).toFixed(2)
+                ),
+
+                downloaded: Number(
+                    (totalDownloaded / (1024 ** 3)).toFixed(3)
+                ),
+
+                uploaded: Number(
+                    (totalUploaded / (1024 ** 3)).toFixed(3)
+                )
+            },
 
             timestamp: new Date().toLocaleString()
         };

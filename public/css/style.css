@@ -1,4 +1,3 @@
-
 /* =================================
    LAPTOP MONITOR v1.0
    Main Dashboard Styling
@@ -237,7 +236,8 @@ table {
     min-width: 500px;
 }
 
-th, td {
+th,
+td {
     padding: 15px;
     text-align: left;
     border-bottom: 1px solid #263247;
@@ -336,7 +336,8 @@ footer {
         font-size: 16px;
     }
 
-    th, td {
+    th,
+    td {
         padding: 12px;
         font-size: 12px;
     }
@@ -469,4 +470,352 @@ footer {
         padding: 10px 12px;
         font-size: 12px;
     }
+}
+
+
+/* =================================
+   SCREEN STREAMING SETTINGS
+================================= */
+
+.screen-settings {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-left: 4px;
+}
+
+.screen-settings label {
+    color: #cbd5e1;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.screen-settings select {
+    background: #080e1a;
+    color: #e2e8f0;
+    border: 1px solid #334155;
+    border-radius: 7px;
+    padding: 9px 30px 9px 11px;
+    font-size: 13px;
+    outline: none;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.screen-settings select:hover {
+    border-color: #3b82f6;
+}
+
+.screen-settings select:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+}
+
+.screen-settings select option {
+    background: #151f32;
+    color: #e2e8f0;
+}
+
+/* Responsive settings */
+
+@media (max-width: 600px) {
+
+    .screen-settings {
+        width: 100%;
+        margin-left: 0;
+        gap: 8px;
+    }
+
+    .screen-settings label {
+        font-size: 12px;
+    }
+
+    .screen-settings select {
+        padding: 9px 8px;
+        font-size: 12px;
+    }
+}
+
+
+
+/* =================================
+   DISK STORAGE MONITORING
+================================= */
+
+.disk-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 15px;
+    margin-top: 15px;
+}
+
+.disk-card {
+    background: #151f32;
+    border: 1px solid #263247;
+    border-radius: 12px;
+    padding: 20px;
+    transition: 0.2s ease;
+}
+
+.disk-card:hover {
+    border-color: #3b82f6;
+    transform: translateY(-2px);
+}
+
+.disk-card h3 {
+    color: #e2e8f0;
+    font-size: 17px;
+    margin-bottom: 16px;
+}
+
+.disk-details {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    color: #94a3b8;
+    font-size: 13px;
+    margin-bottom: 12px;
+}
+
+.disk-progress {
+    width: 100%;
+    height: 10px;
+    background: #263247;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.disk-progress-bar {
+    height: 100%;
+    background: #3b82f6;
+    border-radius: 20px;
+    transition: width 0.4s ease;
+}
+
+.disk-available {
+    color: #94a3b8;
+    font-size: 12px;
+    margin-top: 12px;
+}
+
+.disk-placeholder {
+    color: #64748b;
+    font-size: 14px;
+    padding: 15px;
+}
+
+@media (max-width: 600px) {
+    .disk-container {
+        grid-template-columns: 1fr;
+    }
+
+    .disk-card {
+        padding: 16px;
+    }
+}
+
+
+/* =================================
+   NETWORK MONITORING
+================================= */
+
+.network-container {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+    margin-top: 15px;
+}
+
+.network-card {
+    background: #151f32;
+    border: 1px solid #263247;
+    border-radius: 14px;
+    padding: 22px;
+    transition: 0.2s ease;
+}
+
+.network-card:hover {
+    border-color: #3b82f6;
+    transform: translateY(-2px);
+}
+
+/* CARD HEADING */
+
+.network-card-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #94a3b8;
+    font-size: 14px;
+    margin-bottom: 18px;
+}
+
+/* NETWORK ICONS */
+
+.network-icon {
+    font-size: 22px;
+    font-weight: bold;
+}
+
+.download-icon {
+    color: #22c55e;
+}
+
+.upload-icon {
+    color: #3b82f6;
+}
+
+/* SPEED */
+
+.network-card h3 {
+    color: #e2e8f0;
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 20px;
+}
+
+/* TOTAL DATA */
+
+.network-card p {
+    color: #94a3b8;
+    font-size: 12px;
+    margin-bottom: 5px;
+}
+
+.network-card>span {
+    color: #cbd5e1;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 600px) {
+
+    .network-container {
+        grid-template-columns: 1fr;
+    }
+
+    .network-card {
+        padding: 18px;
+    }
+
+    .network-card h3 {
+        font-size: 24px;
+    }
+}
+
+
+/* ========================================
+   FULL SCREEN SCREEN PREVIEW
+======================================== */
+
+.screen-preview {
+    position: relative;
+}
+
+/* Native browser fullscreen */
+.screen-preview:fullscreen,
+.screen-preview.screen-fullscreen {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    z-index: 9999;
+    background: #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0;
+    padding: 0;
+    margin: 0;
+}
+
+/* Screen image */
+.screen-preview:fullscreen img,
+.screen-preview.screen-fullscreen img {
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+/* Fullscreen buttons */
+.fullscreen-btn,
+.exit-fullscreen-btn {
+    position: absolute;
+    z-index: 10000;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 14px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+/* Enter fullscreen */
+.fullscreen-btn {
+    right: 12px;
+    bottom: 12px;
+}
+
+/* Exit fullscreen */
+.exit-fullscreen-btn {
+    top: 12px;
+    right: 12px;
+    background: #dc3545;
+    color: white;
+}
+
+/* Keep exit button visible over fullscreen preview */
+.screen-preview:fullscreen .exit-fullscreen-btn,
+.screen-preview.screen-fullscreen .exit-fullscreen-btn {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+}
+
+/* Mobile adjustments */
+@media (max-width: 600px) {
+
+    .fullscreen-btn,
+    .exit-fullscreen-btn {
+        padding: 12px 16px;
+        font-size: 13px;
+    }
+
+}
+
+/* Hide Enter Full Screen button in fullscreen */
+.screen-preview:fullscreen .fullscreen-btn,
+.screen-preview.screen-fullscreen .fullscreen-btn {
+    display: none !important;
+}
+
+/* Keep Exit button visible */
+.screen-preview:fullscreen .exit-fullscreen-btn,
+.screen-preview.screen-fullscreen .exit-fullscreen-btn {
+    display: block !important;
+}
+
+
+/* ========================================
+   MOBILE SCREEN PINCH-TO-ZOOM
+======================================== */
+
+#screenPreview {
+    transform-origin: center center;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-drag: none;
+}
+
+/* Smooth zoom transitions */
+.screen-preview:fullscreen #screenPreview,
+.screen-preview.screen-fullscreen #screenPreview {
+    transition: transform 0.05s linear;
 }
